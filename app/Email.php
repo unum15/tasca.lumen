@@ -17,8 +17,12 @@ class Email extends Model
     'updater_id'
     ];
     
-    public function emailType()
+        public function emailType()
     {
         return $this->belongsTo('App\EmailType');
+    }
+
+    public function contact(){
+        return $this->belongsTo('App\Contact');
     }
 }

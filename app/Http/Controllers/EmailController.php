@@ -37,6 +37,8 @@ class EmailController extends Controller
         foreach($filters as $field => $value){
             $items_query->where($field, $value);
         }
+        $includes = $this->validateIncludes($request->input('includes'));
+        $items_query->with($includes);
         $items = $items_query->get();
         return $items;
     }
@@ -73,6 +75,11 @@ class EmailController extends Controller
         $item = Email::findOrFail($id);
         $item->delete();
         return response([], 204);
-    }    
+    } 
+    
+    protected $model_includes = [
+        'contact',
+        'emailType'
+    ];
 
 }
