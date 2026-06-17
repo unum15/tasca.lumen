@@ -272,6 +272,7 @@ class AppointmentController extends Controller
                             ->orWhereNull('appointments.date');
                         }
                     );
+                    $items_query->orderBy('tasks.hold_date');
                     $items_query->orderBy('orders.start_date');
                     break;
                 case 'on hold':
