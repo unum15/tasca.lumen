@@ -237,6 +237,9 @@ class AppointmentController extends Controller
                                 ->orWhereNull('appointments.date');
                         }
                     );
+                    $items_query->orderBy('appointments.date');
+                    $items_query->orderBy('appointments.sort_order');
+                    $items_query->orderBy('orders.start_date');
                     break;
                 case 'pending':
                     $items_query
