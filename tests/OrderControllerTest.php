@@ -5,13 +5,6 @@ use App\Property;
 
 class OrderControllerTest extends TestCase
 {
-    public function setUp(): void
-    {
-        parent::setUp();
-        // The convert tests compare updated_at before/after a save; a second
-        // boundary in between made them flaky. Laravel's tearDown unfreezes it.
-        $this->travelTo(now()->startOfSecond());
-    }
 
     public function testIndex()
     {

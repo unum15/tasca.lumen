@@ -32,6 +32,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Tests compare whole records (incl. updated_at) before and after a request;
+        // a second boundary in between made them flaky. Laravel's tearDown unfreezes it.
+        $this->travelTo(now()->startOfSecond());
+
         TestResponse::macro('seeStatusCode', function (int $code) {
             return $this->assertStatus($code);
         });
