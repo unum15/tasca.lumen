@@ -37,6 +37,7 @@ class E2eSeeder extends Seeder
         $this->admin();
         $this->fixedReferenceRows();
         $this->lookupTables();
+        $this->laborLookups();
         $this->settings();
     }
 
@@ -100,6 +101,40 @@ class E2eSeeder extends Seeder
                 }
             } catch (Throwable $e) {
                 $this->command->warn("Could not seed $model: " . strtok($e->getMessage(), "\n"));
+            }
+        }
+    }
+
+    // Crews, appointment statuses, and per-labor-type assignments/statuses/actions,
+    // so every drop-down on the Quick Client form has something to pick.
+    private function laborLookups()
+    {
+        foreach (['crews' => 'E2E Crew', 'appointment_statuses' => 'E2E Appointment Status'] as $table => $prefix) {
+            if (DB::table($table)->count() === 0) {
+                foreach ([1, 2] as $n) {
+                    DB::table($table)->insert(['name' => "$prefix $n", 'sort_order' => $n]);
+                }
+            }
+        }
+
+        foreach (DB::table('labor_types')->pluck('name', 'id') as $laborTypeId => $laborTypeName) {
+            if (!DB::table('labor_assignments')->where('labor_type_id', $laborTypeId)->exists()) {
+                foreach ([1, 2] as $n) {
+                    DB::table('labor_assignments')->insert([
+                        'name' => "$laborTypeName Assignment $n",
+                        'labor_type_id' => $laborTypeId,
+                        'sort_order' => $n,
+                    ]);
+                }
+            }
+            foreach (['task_status' => 'task_statuses', 'task_action' => 'task_actions'] as $single => $table) {
+                foreach (DB::table($table)->orderBy('id')->pluck('id') as $sort => $id) {
+                    DB::table("labor_type_$single")->insertOrIgnore([
+                        'labor_type_id' => $laborTypeId,
+                        "{$single}_id" => $id,
+                        'sort_order' => (string) ($sort + 1),
+                    ]);
+                }
             }
         }
     }
