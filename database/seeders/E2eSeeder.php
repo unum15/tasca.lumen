@@ -2,10 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\BackflowAssembly;
+use App\BackflowModel;
+use App\BackflowTest;
+use App\BackflowTestReport;
 use App\Client;
 use App\Contact;
 use App\LaborType;
 use App\Permission;
+use App\Property;
 use App\Role;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +44,7 @@ class E2eSeeder extends Seeder
         $this->lookupTables();
         $this->laborLookups();
         $this->settings();
+        $this->backflows();
     }
 
     private function admin()
@@ -65,6 +71,8 @@ class E2eSeeder extends Seeder
             'order_status_types' => [1 => 'Service Order', 2 => 'Pending Work Order', 3 => 'Work Order'],
             'property_types' => [1 => 'Home', 2 => 'Office', 3 => 'Shop', 4 => 'Store', 5 => 'Rental', 6 => 'Apartments'],
             'irrigation_water_types' => [1 => 'Culinary', 2 => 'Secondary', 3 => 'Dual', 4 => 'Well'],
+            // The test report PDF/HTML code switches on these names.
+            'backflow_super_types' => [1 => 'RP', 2 => 'DC', 3 => 'PVB'],
         ];
         foreach ($fixed as $table => $rows) {
             $hasSortOrder = Schema::hasColumn($table, 'sort_order');
@@ -75,6 +83,14 @@ class E2eSeeder extends Seeder
             }
             DB::statement("select setval(pg_get_serial_sequence('$table', 'id'), (select max(id) from $table))");
         }
+
+        // One backflow type per super type (backflow_types needs backflow_super_type_id).
+        foreach ([1 => 'RP', 2 => 'DC', 3 => 'PVB'] as $id => $name) {
+            DB::table('backflow_types')->insertOrIgnore(
+                ['id' => $id, 'name' => $name, 'backflow_super_type_id' => $id, 'sort_order' => $id]
+            );
+        }
+        DB::statement("select setval(pg_get_serial_sequence('backflow_types', 'id'), (select max(id) from backflow_types))");
 
         foreach (['Non Billing', 'Billing'] as $name) {
             LaborType::firstOrCreate(['name' => $name]);
@@ -159,7 +175,48 @@ class E2eSeeder extends Seeder
         }
     }
 
-    private function setting($name, $value)
+    // A client with a backflow assembly and a passed test report, for the backflow
+    // PDF/HTML e2e tests; turns on the client page's Backflows tab.
+    private function backflows()
+    {
+        $first = function ($table) {
+            return DB::table($table)->min('id');
+        };
+        $client = Client::factory()->create(['name' => 'E2E Backflow Client']);
+        $property = Property::factory()->create([
+            'client_id' => $client->id,
+            'name' => 'E2E Backflow Property',
+            'activity_level_id' => $first('activity_levels'),
+            'property_type_id' => $first('property_types'),
+        ]);
+        $model = BackflowModel::factory()->create([
+            'backflow_manufacturer_id' => $first('backflow_manufacturers'),
+            'backflow_type_id' => $first('backflow_types'),
+        ]);
+        $assembly = BackflowAssembly::factory()->create([
+            'property_id' => $property->id,
+            'backflow_type_id' => $first('backflow_types'),
+            'backflow_water_system_id' => $first('backflow_water_systems'),
+            'backflow_size_id' => $first('backflow_sizes'),
+            'backflow_manufacturer_id' => $first('backflow_manufacturers'),
+            'backflow_model_id' => $model->id,
+            'serial_number' => 'E2E-SN-1',
+            'placement' => 'Front yard',
+            'use' => 'Irrigation',
+        ]);
+        $report = BackflowTestReport::factory()->create([
+            'backflow_assembly_id' => $assembly->id,
+            'report_date' => date('Y-m-d'), // the report page lists the last 30 days
+        ]);
+        BackflowTest::factory()->create([
+            'backflow_test_report_id' => $report->id,
+            'passed' => true,
+            'tested_on' => date('Y-m-d'),
+        ]);
+        $this->setting('backflows', 'true');
+    }
+
+        private function setting($name, $value)
     {
         DB::table('settings')->updateOrInsert(['name' => $name], ['value' => (string) $value]);
     }
