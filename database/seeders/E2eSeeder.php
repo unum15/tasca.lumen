@@ -161,6 +161,10 @@ class E2eSeeder extends Seeder
         $company = Client::factory()->create(['name' => 'E2E Operating Company']);
         $this->setting('operating_company_client_id', $company->id);
 
+        // An employee, for the Timecard's Employee list (the operating company's contacts).
+        $employee = Contact::factory()->create(['name' => 'E2E Employee']);
+        $employee->clients()->attach($company->id, ['contact_type_id' => DB::table('contact_types')->min('id')]);
+
         // Defaults the forms pre-select: default_<table>_id -> first row of that table.
         $defaults = [
             'activity_level', 'client_type', 'contact_method', 'contact_type', 'email_type',
