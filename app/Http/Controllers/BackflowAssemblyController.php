@@ -158,6 +158,10 @@ class BackflowAssemblyController extends Controller
     
     public function tagsPdf(Request $request)
     {
+        $this->validate($request, [
+            'backflow_assembly_id' => 'required|array',
+            'backflow_assembly_id.*' => 'integer|exists:backflow_assemblies,id',
+        ]);
         class_alias('Illuminate\Support\Facades\Config', 'Config');//needed for PDF stuff to work, but conflicts with phpunit
         $ids = $request->input('backflow_assembly_id');
         

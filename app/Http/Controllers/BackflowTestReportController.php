@@ -855,6 +855,10 @@ class BackflowTestReportController extends Controller
     
     public function htmls(Request $request)
     {
+        $this->validate($request, [
+            'backflow_test_report_id' => 'required|array',
+            'backflow_test_report_id.*' => 'integer|exists:backflow_test_reports,id',
+        ]);
         $ids = $request->input('backflow_test_report_id');
         $html = $this->htmlHeader();
         $count = 0;

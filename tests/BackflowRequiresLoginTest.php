@@ -26,4 +26,22 @@ class BackflowRequiresLoginTest extends TestCase
     {
         $this->get($url)->seeStatusCode(401);
     }
+
+    public function documentsWithoutIds()
+    {
+        return [
+            ['/backflow_test_reports/pdf'],
+            ['/backflow_test_reports/html'],
+            ['/backflow_assemblies/tags/pdf'],
+        ];
+    }
+
+    /**
+     * Nothing selected (e.g. no recent test reports) is a validation error, not a 500.
+     * @dataProvider documentsWithoutIds
+     */
+    public function testDocumentsWithoutIdsAre422($url)
+    {
+        $this->actingAs($this->getAdminUser())->get($url)->seeStatusCode(422);
+    }
 }
