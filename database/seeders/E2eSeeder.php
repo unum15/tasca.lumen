@@ -213,6 +213,28 @@ class E2eSeeder extends Seeder
             'passed' => true,
             'tested_on' => date('Y-m-d'),
         ]);
+        // A property whose only assembly has just an old (90-day) report: the test
+        // report page lists the last 30 days, so it has nothing to print.
+        $oldProperty = Property::factory()->create([
+            'client_id' => $client->id,
+            'name' => 'E2E Old Backflow Property',
+            'activity_level_id' => $first('activity_levels'),
+            'property_type_id' => $first('property_types'),
+        ]);
+        $oldAssembly = BackflowAssembly::factory()->create([
+            'property_id' => $oldProperty->id,
+            'backflow_type_id' => $first('backflow_types'),
+            'backflow_size_id' => $first('backflow_sizes'),
+            'backflow_manufacturer_id' => $first('backflow_manufacturers'),
+            'backflow_model_id' => $model->id,
+            'serial_number' => 'E2E-SN-OLD',
+            'placement' => 'Back yard',
+            'use' => 'Irrigation',
+        ]);
+        BackflowTestReport::factory()->create([
+            'backflow_assembly_id' => $oldAssembly->id,
+            'report_date' => date('Y-m-d', strtotime('-90 days')),
+        ]);
         $this->setting('backflows', 'true');
     }
 
