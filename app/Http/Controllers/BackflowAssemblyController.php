@@ -39,7 +39,7 @@ class BackflowAssemblyController extends Controller
             $items_query->join('tasks','orders.id','=','tasks.order_id');
             $items_query->rightJoin('appointments', function ($query) use ($test_date) {
                 $query->on('tasks.id', '=', 'appointments.task_id');
-                $query->on('appointments.date', '=', DB::raw("'$test_date'"));
+                $query->where('appointments.date', '=', $test_date);
             });
             $items_query->select(['*','backflow_assemblies.id AS id']);
         }
