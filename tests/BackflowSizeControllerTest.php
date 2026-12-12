@@ -47,8 +47,7 @@ class BackflowSizeControllerTest extends TestCase
     {
         $item = BackflowSize::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_size/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_sizes', $item->toArray());
     }
 

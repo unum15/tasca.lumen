@@ -45,7 +45,7 @@ class BackflowManufacturerController extends Controller
     {
         $item = BackflowManufacturer::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     protected $model_validation = [

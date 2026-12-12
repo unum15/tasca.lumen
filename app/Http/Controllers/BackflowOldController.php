@@ -94,7 +94,7 @@ class BackflowOldController extends Controller
     {
         $item = BackflowOld::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     public function export($id, Request $request)

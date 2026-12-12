@@ -56,7 +56,7 @@ class BackflowValveController extends Controller
     {
         $item = BackflowValve::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     protected $model_validation = [

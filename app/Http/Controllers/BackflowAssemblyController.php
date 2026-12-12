@@ -78,7 +78,7 @@ class BackflowAssemblyController extends Controller
     {
         $item = BackflowAssembly::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     public function tagHTML($id)

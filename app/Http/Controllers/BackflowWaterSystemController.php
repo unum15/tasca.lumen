@@ -45,7 +45,7 @@ class BackflowWaterSystemController extends Controller
     {
         $item = BackflowWaterSystem::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     protected $model_validation = [

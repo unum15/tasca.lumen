@@ -45,7 +45,7 @@ class BackflowSizeController extends Controller
     {
         $item = BackflowSize::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     protected $model_validation = [

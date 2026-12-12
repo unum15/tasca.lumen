@@ -47,8 +47,7 @@ class BackflowWaterSystemControllerTest extends TestCase
     {
         $item = BackflowWaterSystem::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_water_system/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_water_systems', $item->toArray());
     }
 

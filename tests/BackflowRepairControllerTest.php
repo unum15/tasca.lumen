@@ -47,8 +47,7 @@ class BackflowRepairControllerTest extends TestCase
     {
         $item = BackflowRepair::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_repair/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_repairs', $item->toArray());
     }
 
