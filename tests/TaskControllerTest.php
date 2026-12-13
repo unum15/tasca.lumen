@@ -45,6 +45,25 @@ class TaskControllerTest extends TestCase
         $this->seeInDatabase('tasks', $updated_array);
     }
     
+    public function testUpdateClearedFieldsStoreNull()
+    {
+        // The task form sends '' for a cleared field; that used to be a 500 for numbers.
+        $item = Task::factory()->create(['task_hours' => 3, 'crew_hours' => 2.5, 'invoiced_date' => '2026-12-01', 'hold_date' => '2026-12-02']);
+        $cleared = ['task_hours' => '', 'crew_hours' => '', 'invoiced_date' => '', 'hold_date' => '', 'crew_id' => ''];
+        $response = $this->actingAs($this->getAdminUser())->patch('/task/' . $item->id, $cleared);
+        $response->seeStatusCode(200);
+        $this->seeInDatabase('tasks', ['id' => $item->id, 'task_hours' => null, 'crew_hours' => null, 'invoiced_date' => null, 'hold_date' => null, 'crew_id' => null]);
+    }
+
+    public function testCreateWithEmptyNumbers()
+    {
+        $item = Task::factory()->make(['task_hours' => '', 'crew_hours' => '']);
+        $response = $this->actingAs($this->getAdminUser())->post('/task', $item->toArray());
+        $response->seeStatusCode(201);
+        $id = json_decode($response->getContent(), true)['data']['id'];
+        $this->seeInDatabase('tasks', ['id' => $id, 'task_hours' => null, 'crew_hours' => null]);
+    }
+
     public function testDelete()
     {
         $item = Task::factory()->create();
