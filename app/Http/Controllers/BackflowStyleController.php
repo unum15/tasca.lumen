@@ -41,7 +41,7 @@ class BackflowStyleController extends Controller
     {
         $item = BackflowStyle::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
 }
 

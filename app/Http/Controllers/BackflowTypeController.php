@@ -45,7 +45,7 @@ class BackflowTypeController extends Controller
     {
         $item = BackflowType::findOrFail($id);
         $item->delete();
-        return response([], 401);
+        return response([], 204);
     }
     
     protected $model_validation = [

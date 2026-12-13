@@ -47,8 +47,7 @@ class BackflowValveControllerTest extends TestCase
     {
         $item = BackflowValve::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_valve/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_valves', $item->toArray());
     }
 

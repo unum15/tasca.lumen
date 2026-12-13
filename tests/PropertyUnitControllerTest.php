@@ -48,8 +48,7 @@ class PropertyUnitControllerTest extends TestCase
     {
         $item = PropertyUnit::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/property_unit/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('property_units', $item->toArray());
     }
 

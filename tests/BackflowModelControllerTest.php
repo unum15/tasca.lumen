@@ -47,8 +47,7 @@ class BackflowModelControllerTest extends TestCase
     {
         $item = BackflowModel::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_model/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_models', $item->toArray());
     }
 

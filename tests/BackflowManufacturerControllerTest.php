@@ -47,8 +47,7 @@ class BackflowManufacturerControllerTest extends TestCase
     {
         $item = BackflowManufacturer::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_manufacturer/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_manufacturers', $item->toArray());
     }
 

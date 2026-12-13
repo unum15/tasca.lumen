@@ -71,8 +71,7 @@ class BackflowAssemblyControllerTest extends TestCase
     {
         $item = BackflowAssembly::factory()->create();
         $response = $this->actingAs($this->getAdminUser())->delete('/backflow_assembly/' . $item->id);
-        $response->seeStatusCode(401);
-        $response->seeJsonEquals([]);
+        $response->seeStatusCode(204);
         $this->notSeeInDatabase('backflow_assemblies', $item->toArray());
     }
 
