@@ -238,6 +238,8 @@ class BackflowAssemblyController extends Controller
        'gps' => 'string|max:4096|nullable',
        'serial_number' => 'string|max:512|nullable',
        'notes' => 'string|max:4096|nullable',
+       'r_or_r' => 'nullable|in:removed,replaced',
+       'r_or_r_date' => 'date|nullable',
     ];
     
     protected $model_validation_required = [
