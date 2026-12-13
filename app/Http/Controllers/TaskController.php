@@ -107,11 +107,24 @@ class TaskController extends Controller
         return $items_query->get();
     }
     
+    // The form sends '' for a cleared field. Validation skips '' (so 'nullable|integer'
+    // lets it through), and Postgres rejects '' for a number, date or boolean column:
+    // store null instead.
+    private function emptyToNull(array $values)
+    {
+        foreach ($values as $field => $value) {
+            if ($value === '' && preg_match('/\b(integer|numeric|date|boolean)\b/', $this->validation[$field])) {
+                $values[$field] = null;
+            }
+        }
+        return $values;
+    }
+
     public function create(Request $request)
     {
         $this->validate($request, $this->validation);
         $this->validate($request, ['name' => 'required']);
-        $values = $request->only(array_keys($this->validation));
+        $values = $this->emptyToNull($request->only(array_keys($this->validation)));
         $values['creator_id'] = $request->user()->id;
         $values['updater_id'] = $request->user()->id;
         $item = Task::create($values);
@@ -154,13 +167,7 @@ class TaskController extends Controller
     {
         $this->validate($request, $this->validation);     
         $item = Task::findOrFail($id);
-        $values = $request->only(array_keys($this->validation));
-        $dates = ['completion_date', 'billed_date', 'closed_date','hold_date'];
-        foreach($dates as $date){
-            if(isset($values[$date])) {
-                $values[$date] = $values[$date] != "" ? $values[$date] : null;
-            }
-        }
+        $values = $this->emptyToNull($request->only(array_keys($this->validation)));
         $values['updater_id'] = $request->user()->id;
         $item->update($values);
         $contacts = $request->only('contacts');
