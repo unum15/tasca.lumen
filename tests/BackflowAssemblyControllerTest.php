@@ -14,6 +14,27 @@ class BackflowAssemblyControllerTest extends TestCase
         $this->seeJson($items[1]->toArray());
     }
 
+    public function testIndexByTestDateKeepsTheAssemblysUnit()
+    {
+        // The by-date join selects orders.* too; orders.property_unit_id must
+        // not replace the assembly's own unit (#19).
+        $unit = \App\PropertyUnit::factory()->create();
+        $item = BackflowAssembly::factory()->create([
+            'property_id' => $unit->property_id,
+            'property_unit_id' => $unit->id,
+        ]);
+        $appointment = \App\Appointment::factory()->create(['date' => '2026-12-14']);
+        $appointment->task->order->properties()->attach($unit->property_id);
+
+        $response = $this->actingAs($this->getAdminUser())->get('/backflow_assemblies?active=1&test_date=2026-12-14&includes=property_unit');
+        $response->seeStatusCode(200);
+        $data = json_decode($response->getContent(), true)['data'];
+        $rows = array_values(array_filter($data, fn ($row) => $row['id'] == $item->id));
+        $this->assertCount(1, $rows);
+        $this->assertEquals($unit->id, $rows[0]['property_unit_id']);
+        $this->assertEquals($unit->name, $rows[0]['property_unit']['name']);
+    }
+
     public function testCreate()
     {
         $item = BackflowAssembly::factory()->make();

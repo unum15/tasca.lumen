@@ -41,7 +41,8 @@ class BackflowAssemblyController extends Controller
                 $query->on('tasks.id', '=', 'appointments.task_id');
                 $query->where('appointments.date', '=', $test_date);
             });
-            $items_query->select(['*','backflow_assemblies.id AS id']);
+            // orders also has property_unit_id; keep the assembly's (#19).
+            $items_query->select(['*','backflow_assemblies.id AS id','backflow_assemblies.property_unit_id AS property_unit_id']);
         }
         $items = $items_query->get();
         return ['data' => $items];
