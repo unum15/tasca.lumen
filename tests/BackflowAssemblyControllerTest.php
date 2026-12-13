@@ -35,6 +35,30 @@ class BackflowAssemblyControllerTest extends TestCase
         $this->assertEquals($unit->name, $rows[0]['property_unit']['name']);
     }
 
+    public function testIndexByTestDateKeepsTheAssemblysColumns()
+    {
+        // orders, tasks and appointments also have contact_id, notes and timestamps;
+        // only the appointment's sort_order may come from the join.
+        $contact = \App\Contact::factory()->create();
+        $item = BackflowAssembly::factory()->create(['contact_id' => $contact->id, 'notes' => 'assembly notes']);
+        $appointment = \App\Appointment::factory()->create(['date' => '2026-12-14', 'notes' => 'appointment notes', 'sort_order' => 3]);
+        $appointment->task->update(['notes' => 'task notes']);
+        $appointment->task->order->update(['notes' => 'order notes']);
+        $appointment->task->order->properties()->attach($item->property_id);
+        $this->assertNotEquals($contact->id, $appointment->task->order->contact_id);
+
+        $response = $this->actingAs($this->getAdminUser())->get('/backflow_assemblies?active=1&test_date=2026-12-14');
+        $response->seeStatusCode(200);
+        $data = json_decode($response->getContent(), true)['data'];
+        $rows = array_values(array_filter($data, fn ($row) => $row['id'] == $item->id));
+        $this->assertCount(1, $rows);
+        $this->assertEquals($contact->id, $rows[0]['contact_id']);
+        $this->assertEquals('assembly notes', $rows[0]['notes']);
+        $this->assertEquals($item->property_id, $rows[0]['property_id']);
+        $this->assertEquals($item->fresh()->toArray()['created_at'], $rows[0]['created_at']);
+        $this->assertEquals(3, $rows[0]['sort_order']);
+    }
+
     public function testCreate()
     {
         $item = BackflowAssembly::factory()->make();

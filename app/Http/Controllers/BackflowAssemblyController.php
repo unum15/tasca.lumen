@@ -41,8 +41,10 @@ class BackflowAssemblyController extends Controller
                 $query->on('tasks.id', '=', 'appointments.task_id');
                 $query->where('appointments.date', '=', $test_date);
             });
-            // orders also has property_unit_id; keep the assembly's (#19).
-            $items_query->select(['*','backflow_assemblies.id AS id','backflow_assemblies.property_unit_id AS property_unit_id']);
+            // Only the assembly's own columns plus the appointment's sort order: with '*' the
+            // joined tables' id, property_unit_id (#19), contact_id, notes and timestamps
+            // replaced the assembly's.
+            $items_query->select(['backflow_assemblies.*','appointments.sort_order']);
         }
         $items = $items_query->get();
         return ['data' => $items];
