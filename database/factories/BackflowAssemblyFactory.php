@@ -37,6 +37,8 @@ class BackflowAssemblyFactory extends Factory
             'serial_number' => null,
             'property_account_id' => null,
             'need_access' => false,
+            'r_or_r' => null,
+            'r_or_r_date' => null,
         ];
     }
 }

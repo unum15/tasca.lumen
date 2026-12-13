@@ -34,7 +34,9 @@ class BackflowAssembly extends Model
         'serial_number',
         'notes',
         'property_account_id',
-        'need_access'
+        'need_access',
+        'r_or_r',
+        'r_or_r_date'
     ];
 
     public function property()
