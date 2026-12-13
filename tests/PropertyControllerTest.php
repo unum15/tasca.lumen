@@ -22,8 +22,11 @@ class PropertyControllerTest extends TestCase
         $property1 = Property::factory()->create(['activity_level_id' => $activity_levels[4]->id]);
         $response = $this->actingAs($this->getAdminUser())->get('/properties?maximium_activity_level_id=' . $activity_levels[0]->id);
         $response->seeStatusCode(200);
-        $response->seeJson($property0->toArray());
-        $response->dontSeeJson(['name' => $property1->name]);
+        // Check by id: the factory's one-word names repeat, so another row can share
+        // $property1's name and make a name check fail at random.
+        $ids = array_column(json_decode($response->getContent(), true), 'id');
+        $this->assertContains($property0->id, $ids);
+        $this->assertNotContains($property1->id, $ids);
     }
 
     public function testCreate()
