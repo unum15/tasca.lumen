@@ -21,8 +21,11 @@ class ContactControllerTest extends TestCase
         $contact1 = Contact::factory()->create(['activity_level_id' => $activity_levels[4]->id]);
         $response = $this->actingAs($this->getAdminUser())->get('/contacts?maximium_activity_level_id=' . $activity_levels[0]->id);
         $response->seeStatusCode(200);
-        $response->seeJson($contact0->toArray());
-        $response->dontSeeJson(['name' => $contact1->name]);
+        // Check by id: the factory's one-word names repeat, so another row can share
+        // $contact1's name and make a name check fail at random.
+        $ids = array_column(json_decode($response->getContent(), true), 'id');
+        $this->assertContains($contact0->id, $ids);
+        $this->assertNotContains($contact1->id, $ids);
     }
 
     public function testCreate()

@@ -22,8 +22,11 @@ class ClientControllerTest extends TestCase
         $client1 = Client::factory()->create(['activity_level_id' => $activity_levels[4]->id]);
         $response = $this->actingAs($this->getAdminUser())->get('/clients?maximium_activity_level_id=' . $activity_levels[0]->id);
         $response->seeStatusCode(200);
-        $response->seeJson($client0->toArray());
-        $response->dontSeeJson(['name' => $client1->name]);
+        // Check by id: the factory's one-word names repeat, so another row can share
+        // client1's name and make a name check fail at random.
+        $ids = array_column(json_decode($response->getContent(), true)['data'], 'id'); // paginated
+        $this->assertContains($client0->id, $ids);
+        $this->assertNotContains($client1->id, $ids);
     }
 
 
