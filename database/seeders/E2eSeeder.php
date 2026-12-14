@@ -177,6 +177,14 @@ class E2eSeeder extends Seeder
                 $this->setting("default_{$table}_id", $id);
             }
         }
+        // The default activity level must also be the first by sort order: properties
+        // above the first level count as inactive and the client and Quick Order pages
+        // hide them. Factories give levels a random sort order (1-9), so a new client's
+        // property was sometimes hidden and the e2e tests could not find it.
+        $level = DB::table('activity_levels')->min('id');
+        if ($level !== null) {
+            DB::table('activity_levels')->where('id', $level)->update(['sort_order' => 0]);
+        }
     }
 
     // A client with a backflow assembly and a passed test report, for the backflow
