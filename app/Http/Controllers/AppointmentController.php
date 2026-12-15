@@ -136,6 +136,8 @@ class AppointmentController extends Controller
                 'clients.name AS client',
                 'properties.id as property_id',
                 'properties.name AS property',
+                'properties.city',
+                'properties.zip',
                 DB::raw("COALESCE(properties.address1,'')||(CASE WHEN (properties.address2 IS NULL OR properties.address2='') THEN '' ELSE ' ' || properties.address2 END)||', '||COALESCE(properties.city,'')||', '||COALESCE(properties.state,'')||', '||COALESCE(properties.zip,'') AS address"),
                 'property_clients.name as property_client_name',
                 'tasks.description',
