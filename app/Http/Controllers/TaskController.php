@@ -124,13 +124,14 @@ class TaskController extends Controller
     {
         $this->validate($request, $this->validation);
         $this->validate($request, ['name' => 'required']);
+        $this->validateLinks($request, 'contacts', 'contacts');
         $values = $this->emptyToNull($request->only(array_keys($this->validation)));
         $values['creator_id'] = $request->user()->id;
         $values['updater_id'] = $request->user()->id;
         $item = Task::create($values);
         $contacts = $request->only('contacts');
         if($contacts) {
-            $item->contacts()->sync($contacts['contacts']);
+            $item->contacts()->sync($contacts['contacts'] ?: []);
         }
         return response(['data' => $item], 201, ['Location' => route('asset.read', ['id' => $item->id])]);
     }
@@ -165,14 +166,15 @@ class TaskController extends Controller
     
     public function update($id, Request $request)
     {
-        $this->validate($request, $this->validation);     
+        $this->validate($request, $this->validation);
+        $this->validateLinks($request, 'contacts', 'contacts');
         $item = Task::findOrFail($id);
         $values = $this->emptyToNull($request->only(array_keys($this->validation)));
         $values['updater_id'] = $request->user()->id;
         $item->update($values);
         $contacts = $request->only('contacts');
         if($contacts) {
-            $item->contacts()->sync($contacts['contacts']);
+            $item->contacts()->sync($contacts['contacts'] ?: []);
         }
         return $item;
     }

@@ -95,7 +95,8 @@ class ContactController extends Controller
     
     public function update($id, Request $request)
     {
-        $this->validate($request, $this->validation);     
+        $this->validate($request, $this->validation);
+        $this->validateLinks($request, 'properties', 'properties');
         $item = Contact::findOrFail($id);
         $values = $request->only(array_keys($this->validation));
         $values['updater_id'] = $request->user()->id;
@@ -114,7 +115,7 @@ class ContactController extends Controller
         }
         $properties = $request->only('properties');
         if($properties) {
-            $item->properties()->sync($properties['properties']);
+            $item->properties()->sync($properties['properties'] ?: []);
         }
         return $item;
     }
