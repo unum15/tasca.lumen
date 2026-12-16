@@ -256,8 +256,10 @@ class PhreeBooksController extends Controller
           'ref_id' => $client->phreebooks_id
         ];
         $phreebooks->update($sql, $values);
+        // The billing address row belongs to the customer (ref_id is contacts.id, not the
+        // property's address_id). Its primary_name is the name on invoices, which is set
+        // in PhreeBooks, so leave it alone.
         $values = [
-          'bill_to'  => $client->billingContact->name,
           'attention_to' => $client->billingContact->name,
           'address1' => $client->billingProperty->address1,
           'address2' => $client->billingProperty->address2,
@@ -265,7 +267,7 @@ class PhreeBooksController extends Controller
           'state' => $client->billingProperty->state,
           'zip' => $client->billingProperty->zip,
           'email' => count($client->billingContact->emails) > 0 ? $client->billingContact->emails[0]->email : null,
-          'ref_id' => $client->billingProperty->phreebooks_id
+          'ref_id' => $client->phreebooks_id
         ];
         list($phone_numbers, $columns, $params) = $this->_phone_numbers_array($client);
         $numbers_sql = "";
@@ -279,7 +281,7 @@ class PhreeBooksController extends Controller
         $sql = "UPDATE
 				address_book
 			SET
-				primary_name=:bill_to,contact=:attention_to,address1=:address1,address2=:address2,city_town=:city,state_province=:state,postal_code=:zip,email=:email$numbers_sql
+				contact=:attention_to,address1=:address1,address2=:address2,city_town=:city,state_province=:state,postal_code=:zip,email=:email$numbers_sql
 			WHERE
 				ref_id=:ref_id AND type='cm';
         ";
@@ -353,12 +355,14 @@ class PhreeBooksController extends Controller
     public function updateProperty($id){
         $property = Property::find($id);
         $phreebooks = DB::connection('phreebooks');
+        // Only 'cs' rows, as createProperty makes. A property linked by matchClient points
+        // at the customer's billing address ('cm'), which updateClient takes care of.
         $sql = "UPDATE
 				address_book
 			SET
 				primary_name=:primary_name,address1=:address1,address2=:address2,city_town=:city,state_province=:state,postal_code=:zip,telephone1=:telephone1
 			WHERE
-				address_id=:address_id AND type='cm';
+				address_id=:address_id AND type='cs';
         ";
         $values = [
           'primary_name' => $property->name,
