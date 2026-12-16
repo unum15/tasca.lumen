@@ -37,7 +37,8 @@ class PhreeBooksController extends Controller
         $contacts = $phreebooks->select("SELECT * FROM contacts;");
         foreach($contacts as $index => $contact){
             if($contact->type == 'i'){
-                $contacts[$index]->tasca = Contact::where('phreebooks_id', $contact->id)->first();
+                // With their clients: the page links to the contact on a client's page.
+                $contacts[$index]->tasca = Contact::with('clients:clients.id,clients.name')->where('phreebooks_id', $contact->id)->first();
             }
             else{
                 $contacts[$index]->tasca = Client::where('phreebooks_id', $contact->id)->first();
