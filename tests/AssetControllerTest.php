@@ -44,6 +44,18 @@ class AssetControllerTest extends TestCase
         $this->seeInDatabase('assets', $updated_array);
     }
 
+    // Columns that 'assets' no longer has: ignored, where they used to cause a 500.
+    public function testDroppedColumnsAreIgnored()
+    {
+        $dropped = ['asset_usage_type_id' => App\AssetUsageType::factory()->create()->id, 'number' => '12'];
+        $item = Asset::factory()->make();
+        $this->actingAs($this->getAdminUser())->post('/asset', $item->toArray() + $dropped)->seeStatusCode(201);
+        $this->seeInDatabase('assets', $item->toArray());
+        $item = Asset::factory()->create();
+        $this->patch('/asset/' . $item->id, ['name' => 'renamed'] + $dropped)->seeStatusCode(200);
+        $this->seeInDatabase('assets', ['id' => $item->id, 'name' => 'renamed']);
+    }
+
     public function testDelete()
     {
         $item = Asset::factory()->create();

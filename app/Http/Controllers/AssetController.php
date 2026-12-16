@@ -117,7 +117,6 @@ class AssetController extends Controller
        'asset_type_id' => 'integer|exists:asset_types,id|nullable',
        'asset_group_id' => 'integer|exists:asset_groups,id|nullable',
        'asset_sub_id' => 'integer|exists:asset_subs,id|nullable',
-       'asset_usage_type_id' => 'integer|exists:asset_usage_types,id|nullable',
        'item_number' => 'string|max:1|nullable',
        'year' => 'integer|nullable',
        'make' => 'string|max:1020|nullable',
@@ -129,7 +128,6 @@ class AssetController extends Controller
        'notes' => 'string|max:1073741824|nullable',
        'asset_home_id' => 'integer|exists:asset_homes,id|nullable',
        'manufacture' => 'string|max:1020|nullable',
-       'number' => 'string|max:1020|nullable',
        'purchase_cost' => 'numeric|nullable',
        'purchase_date' => 'date|nullable',
        'needs_maintenances' => 'boolean|nullable',
@@ -144,7 +142,6 @@ class AssetController extends Controller
     ];
 
     protected $model_includes = [
-       'asset_usage_type',
        'asset_category',
        'asset_brand',
        'asset_type',

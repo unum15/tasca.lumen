@@ -44,6 +44,16 @@ class AssetMaintenanceControllerTest extends TestCase
         $this->seeInDatabase('asset_maintenances', $updated_array);
     }
 
+    public function testLastOfTheService()
+    {
+        $old = AssetMaintenance::factory()->create(['date' => '2026-01-05']);
+        $last = AssetMaintenance::factory()->create(['date' => '2026-02-05', 'asset_service_id' => $old->asset_service_id]);
+        AssetMaintenance::factory()->create(['date' => '2026-03-05']); // another service's
+        $response = $this->actingAs($this->getAdminUser())->get('/asset_maintenance/last?asset_service_id=' . $old->asset_service_id);
+        $response->seeStatusCode(200);
+        $this->assertEquals($last->id, json_decode($response->getContent())->data->id);
+    }
+
     public function testDelete()
     {
         $item = AssetMaintenance::factory()->create();

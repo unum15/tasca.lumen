@@ -17,7 +17,6 @@ class Asset extends Model
         'asset_group_id',
         'asset_sub_id',
         'item_number',
-        'asset_usage_type_id',
         'year',
         'make',
         'model',
@@ -27,7 +26,6 @@ class Asset extends Model
         'notes',
         'asset_home_id',
         'manufacture',
-        'number',
         'purchase_cost',
         'purchase_date',
         'location',
@@ -68,11 +66,6 @@ class Asset extends Model
         return $this->belongsTo('App\AssetHome');
     }
 
-    public function asset_usage_type()
-    {
-        return $this->belongsTo('App\AssetUsageType');
-    }
-    
     public function parent_asset()
     {
         return $this->belongsTo('App\Asset','parent_asset_id');
