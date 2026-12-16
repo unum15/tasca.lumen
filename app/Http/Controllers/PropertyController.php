@@ -68,6 +68,7 @@ class PropertyController extends Controller
     {
         $this->validate($request, $this->validation);
         $this->validate($request, ['name' => 'required']);
+        $this->validateLinks($request, 'contacts', 'contacts');
         $values = $request->only(array_keys($this->validation));
         $values = $request->input();
         $values['creator_id'] = $request->user()->id;
@@ -75,7 +76,7 @@ class PropertyController extends Controller
         $item = Property::create($values);
         $item = Property::findOrFail($item->id);
         $contacts = $request->input('contacts');
-        $item->contacts()->sync($contacts);
+        $item->contacts()->sync($contacts ?: []);
         return $item;
     }
     
@@ -87,13 +88,16 @@ class PropertyController extends Controller
     
     public function update($id, Request $request)
     {
-        $this->validate($request, $this->validation);     
+        $this->validate($request, $this->validation);
+        $this->validateLinks($request, 'contacts', 'contacts');
         $item = Property::findOrFail($id);
         $values = $request->only(array_keys($this->validation));
         $values['updater_id'] = $request->user()->id;
         $item->update($values);
-        $contacts = $request->input('contacts');
-        $item->contacts()->sync($contacts);
+        // Not sent: leave the links alone.
+        if($request->has('contacts')) {
+            $item->contacts()->sync($request->input('contacts') ?: []);
+        }
         return $item;
     }
     
