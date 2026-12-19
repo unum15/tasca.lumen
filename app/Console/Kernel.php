@@ -63,5 +63,16 @@ class Kernel extends ConsoleKernel
        $schedule->command('reminder:clockout')->timezone(env("TIMEZONE", 'America/Denver'))->hourly();
        $schedule->command('db:email')->timezone(env("TIMEZONE", 'America/Denver'))->withoutOverlapping();
        //$schedule->command('db:closeOrders')->timezone(env("TIMEZONE", 'America/Denver'));
+       // Copy the PhreeBooks books every night until Tasca takes over (PHREEBOOKS_PLAN.md,
+       // step 2). Off unless PHREEBOOKS_NIGHTLY_IMPORT=true; the import refuses to run once
+       // anything has been entered in Tasca's accounting.
+       if (env('PHREEBOOKS_NIGHTLY_IMPORT')) {
+           $schedule->command('phreebooks:import')->timezone(env("TIMEZONE", 'America/Denver'))->dailyAt('02:30')
+               ->withoutOverlapping()->appendOutputTo(storage_path('logs/phreebooks-import.log'))
+               ->then(function () {
+                   \Illuminate\Support\Facades\Artisan::call('phreebooks:verify');
+                   file_put_contents(storage_path('logs/phreebooks-import.log'), \Illuminate\Support\Facades\Artisan::output(), FILE_APPEND);
+               });
+       }
     }
 }

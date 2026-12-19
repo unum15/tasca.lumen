@@ -569,3 +569,10 @@ Route::post('/partial_text_message', ['uses' => 'PartialTextMessageController@cr
 Route::get('/partial_text_message/{id}', ['uses' => 'PartialTextMessageController@read', 'as' => 'partial_text_message.read']);
 Route::patch('/partial_text_message/{id}', ['uses' => 'PartialTextMessageController@update', 'as' => 'partial_text_message.update']);
 Route::delete('/partial_text_message/{id}', ['uses' => 'PartialTextMessageController@delete', 'as' => 'partial_text_message.delete']);
+Route::get('/accounting/trial_balance', ['uses' => 'AccountingController@trialBalance', 'as' => 'accounting.trial_balance']);
+Route::get('/accounting/income_statement', ['uses' => 'AccountingController@incomeStatement', 'as' => 'accounting.income_statement']);
+Route::get('/accounting/balance_sheet', ['uses' => 'AccountingController@balanceSheet', 'as' => 'accounting.balance_sheet']);
+Route::get('/accounting/account/{id}/register', ['uses' => 'AccountingController@register', 'as' => 'accounting.register'])->where('id', '[0-9]+');
+Route::get('/accounting/aging/{side}', ['uses' => 'AccountingController@aging', 'as' => 'accounting.aging'])->where('side', 'receivables|payables');
+Route::get('/accounting/client/{id}', ['uses' => 'AccountingController@client', 'as' => 'accounting.client'])->where('id', '[0-9]+');
+Route::get('/accounting/document/{id}', ['uses' => 'AccountingController@document', 'as' => 'accounting.document'])->where('id', '[0-9]+');

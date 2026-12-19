@@ -105,7 +105,13 @@ class AuthController extends Controller
         )
             //->with('roles', 'roles.perms')
             ->findOrFail($id);
-        return $user->toArray();
+        // Permission names, so the app can leave out what the user may not use.
+        $permissions = \Illuminate\Support\Facades\DB::table('permissions')
+            ->join('permission_role', 'permission_role.permission_id', '=', 'permissions.id')
+            ->join('contact_role', 'contact_role.role_id', '=', 'permission_role.role_id')
+            ->where('contact_role.contact_id', $id)
+            ->distinct()->orderBy('permissions.name')->pluck('permissions.name')->all();
+        return $user->toArray() + ['permissions' => $permissions];
     }
  
 }
