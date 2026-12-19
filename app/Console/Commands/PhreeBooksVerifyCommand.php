@@ -15,7 +15,7 @@ class PhreeBooksVerifyCommand extends Command
 
     public function handle()
     {
-        $results = (new PhreeBooksVerifier('phreebooks'))->run();
+        $results = (new PhreeBooksVerifier('phreebooks_import'))->run();
         $rows = [];
         $total = 0;
         $totalExplained = 0;

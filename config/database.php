@@ -41,6 +41,21 @@ return [
             'schema' => 'public',
             'sslmode' => 'prefer',
         ],
+
+        // phreebooks:import and phreebooks:verify only read PhreeBooks, so they can use a
+        // read-only login (MySQL GRANT SELECT). Without one they use the login above.
+        'phreebooks_import' => [
+            'driver' => 'mysql',
+            'host' => env('PHREEBOOKS_HOST', '127.0.0.1'),
+            'port' => env('PHREEBOOKS_PORT', '3306'),
+            'database' => env('PHREEBOOKS_DATABASE', 'phreebooks'),
+            'username' => env('PHREEBOOKS_IMPORT_USERNAME', env('PHREEBOOKS_USERNAME', 'phreebooks')),
+            'password' => env('PHREEBOOKS_IMPORT_PASSWORD', env('PHREEBOOKS_PASSWORD', '')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'schema' => 'public',
+            'sslmode' => 'prefer',
+        ],
     ],
     'migrations' => 'migrations'
 ];

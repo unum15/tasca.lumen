@@ -23,7 +23,7 @@ class PhreeBooksVerifier
     private array $journalBalances = [];   // PhreeBooks journal, account/period => cents
     private array $centFractions = [];     // account/period => lines with fractions of a cent
 
-    public function __construct(string $connection = 'phreebooks')
+    public function __construct(string $connection = 'phreebooks_import')
     {
         $this->pb = DB::connection($connection);
     }
