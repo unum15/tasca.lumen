@@ -53,7 +53,7 @@ class E2eSeeder extends Seeder
         $admin = Contact::where('login', 'admin@example.com')->firstOrFail();
 
         $role = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Admin']);
-        foreach (['edit-settings', 'edit-clients', 'edit-crews', 'view-clients'] as $name) {
+        foreach (['edit-settings', 'edit-clients', 'edit-crews', 'view-clients', 'view-accounting'] as $name) {
             $permission = Permission::firstOrCreate(['name' => $name], ['display_name' => $name]);
             if (!$role->permissions()->where('name', $name)->exists()) {
                 $role->permissions()->attach($permission);
