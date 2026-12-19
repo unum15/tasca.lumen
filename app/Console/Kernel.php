@@ -21,6 +21,8 @@ use App\Console\Commands\OrderCloseCommand;
 use App\Console\Commands\OrderStatusCommand;
 use App\Console\Commands\ReminderClockOutCommand;
 use App\Console\Commands\SendPhreebooksEmailCommand;
+use App\Console\Commands\PhreeBooksImportCommand;
+use App\Console\Commands\PhreeBooksVerifyCommand;
 
 class Kernel extends ConsoleKernel
 {
@@ -44,6 +46,8 @@ class Kernel extends ConsoleKernel
         OrderStatusCommand::class,
         ReminderClockOutCommand::class,
 	SendPhreebooksEmailCommand::class,
+        PhreeBooksImportCommand::class,
+        PhreeBooksVerifyCommand::class,
     ];
 
     /**
