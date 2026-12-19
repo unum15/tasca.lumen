@@ -48,9 +48,9 @@ class PhreeBooksImportTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        config(['database.connections.phreebooks' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
-        DB::purge('phreebooks');
-        $this->pb = DB::connection('phreebooks');
+        config(['database.connections.phreebooks_import' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
+        DB::purge('phreebooks_import');
+        $this->pb = DB::connection('phreebooks_import');
         foreach (self::SCHEMA as $table => $columns) {
             $this->pb->statement("CREATE TABLE $table ($columns)");
         }
@@ -61,7 +61,7 @@ class PhreeBooksImportTest extends TestCase
 
     public function tearDown(): void
     {
-        DB::purge('phreebooks');
+        DB::purge('phreebooks_import');
         parent::tearDown();
     }
 
@@ -179,7 +179,7 @@ class PhreeBooksImportTest extends TestCase
 
     private function import(bool $force = false): PhreeBooksImporter
     {
-        $importer = new PhreeBooksImporter('phreebooks');
+        $importer = new PhreeBooksImporter('phreebooks_import');
         $importer->run($force);
         return $importer;
     }
@@ -244,7 +244,7 @@ class PhreeBooksImportTest extends TestCase
     public function testVerifyFindsNoDifferences()
     {
         $this->import();
-        $results = (new PhreeBooksVerifier('phreebooks'))->run();
+        $results = (new PhreeBooksVerifier('phreebooks_import'))->run();
 
         foreach ($results as $check => $result) {
             $this->assertSame([], $result['differences'], $check);
@@ -266,7 +266,7 @@ class PhreeBooksImportTest extends TestCase
         DB::table('ledger_lines')->where('accounting_document_line_id', 1022)->update(['debit' => '97.00']);
         DB::table('payment_applications')->where('payment_document_id', 102)->update(['amount' => '90.00']);
 
-        $results = (new PhreeBooksVerifier('phreebooks'))->run();
+        $results = (new PhreeBooksVerifier('phreebooks_import'))->run();
         $this->assertContains(['11100 / period 002', '-2.00', '-3.00'],
             $results['account balances per period, against the PhreeBooks journal']['differences']);
         $this->assertSame([['entry 101', '50.00', '60.00']], $results['open invoices and bills (balance owed)']['differences']);

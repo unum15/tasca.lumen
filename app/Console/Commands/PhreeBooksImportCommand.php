@@ -15,7 +15,7 @@ class PhreeBooksImportCommand extends Command
 
     public function handle()
     {
-        $importer = new PhreeBooksImporter('phreebooks', function ($text) {
+        $importer = new PhreeBooksImporter('phreebooks_import', function ($text) {
             $this->line("  $text");
         });
         $started = microtime(true);

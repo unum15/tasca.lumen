@@ -82,7 +82,7 @@ class PhreeBooksImporter
     private array $documents = [];    // document id => journal id
     private array $unlinked = [];     // customer ids already reported
 
-    public function __construct(string $connection = 'phreebooks', ?callable $output = null)
+    public function __construct(string $connection = 'phreebooks_import', ?callable $output = null)
     {
         $this->pb = DB::connection($connection);
         $this->output = $output ?: function () {
